@@ -1,0 +1,21 @@
+html,body{margin:0;height:100%;background:#010207;overflow:hidden;font-family:system-ui,sans-serif;color:#fff}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#welcome{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;z-index:5}
+#welcome[hidden]{display:none}
+#welcome h1{margin:0;font-weight:600;font-size:clamp(26px,5vw,48px)}
+#welcome p{margin:0;max-width:420px;opacity:.75}
+#welcome input{padding:10px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;text-align:center;font-size:16px}
+#choose{background:#fff;color:#000;border:0;border-radius:999px;padding:12px 28px;font-size:16px;font-weight:600;cursor:pointer}
+#welcome small{opacity:.6}
+#bar{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:10px;padding:8px;border-radius:999px;background:rgba(10,10,18,.45);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .5s;z-index:6}
+#bar.hide{opacity:0;pointer-events:none}
+#bar button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.08);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#bar button:hover{background:rgba(255,255,255,.2)}
+#bar svg{width:21px;height:21px;fill:#fff}
+#startOv{position:fixed;inset:0;z-index:7;background:rgba(1,2,7,.55);color:#fff;border:0;font-size:clamp(22px,5vw,40px);font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+#startOv[hidden]{display:none}
+#startOv small{font-size:16px;font-weight:400;opacity:.7}
+#skip{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top,0px));z-index:6;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(10,10,18,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+#skip:hover{background:rgba(255,255,255,.2)}
+#skip[hidden]{display:none}
+#credit{position:fixed;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom,0px));text-align:center;font-size:13px;letter-spacing:.04em;color:rgba(255,255,255,.75);z-index:4;pointer-events:none}

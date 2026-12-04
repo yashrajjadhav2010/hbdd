@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Drone show</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<canvas id="c"></canvas>
+<div id="welcome" hidden>
+  <h1>Drone Show Portrait</h1>
+  <p>Turns a photo into a drone light show. Your photo stays on this computer.</p>
+  <input id="wname" placeholder="Name (optional)" maxlength="24">
+  <button id="choose">Choose a photo</button>
+  <small>or drop one anywhere on this page</small>
+</div>
+<button id="startOv" hidden>Tap to start the show 🎂<small>music on</small></button>
+<button id="skip" hidden>Skip to cake ▶</button>
+<div id="credit">Made with 🩵 by YASHRAJ JADHAV</div>
+<div id="bar"></div>
+<input type="file" id="file" accept="image/*" hidden>
+<script src="photo.js"></script>
+<script src="drone-show.js"></script>
+</body></html>
