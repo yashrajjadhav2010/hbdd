@@ -507,7 +507,7 @@ let started = false;
 const cake = { cutAt: 0, done: false, conf: [], until: 0, balloons: [], hearts: [] };
 const startOv = document.getElementById('startOv'), skipBtn = document.getElementById('skip');
 skipBtn.addEventListener('click', e => { e.stopPropagation(); start = performance.now() - 29.7 * 1000; });   // jump to the cake
-const WISHES = ['Happy Birthday, Diva! 🎉', 'May this year shine as bright as you do ✨', 'Wishing you endless smiles, love and laughter 💖',
+const WISHES = ['Happy Birthday, Divuu Don! 💛🎉', 'May this year shine as bright as you do ✨', 'Wishing you endless smiles, love and laughter 💖',
   'You make the world a more beautiful place 🌸', 'May every dream take flight, just like these drones 🚁', 'Cheers to you, today and always! 🥂'];
 const CONF = ['#ff5c8a', '#ffd23f', '#3ddc97', '#4cc9f0', '#b388ff', '#ff9f1c'];
 function resetCake() { cake.cutAt = 0; cake.done = false; cake.conf = []; cake.until = 0; cake.balloons = []; cake.hearts = []; }
