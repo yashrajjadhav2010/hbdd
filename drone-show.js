@@ -504,13 +504,13 @@ function sndBurst(x, y, willow) {
 /* ---------- BIRTHDAY FINALE: music, cake, wishes, confetti ---------- */
 const HOLD_END = 30.3;                         // seconds: portrait is held until here, then the cake appears
 let started = false;
-const cake = { cutAt: 0, done: false, conf: [], until: 0 };
+const cake = { cutAt: 0, done: false, conf: [], until: 0, balloons: [], hearts: [] };
 const startOv = document.getElementById('startOv'), skipBtn = document.getElementById('skip');
 skipBtn.addEventListener('click', e => { e.stopPropagation(); start = performance.now() - 29.7 * 1000; });   // jump to the cake
-const WISHES = ['Happy Birthday, Divuu Don! 💛🎉', 'May this year shine as bright as you do ✨', 'Wishing you endless smiles, love and laughter 💖',
+const WISHES = ['Happy Birthday, Diva! 🎉', 'May this year shine as bright as you do ✨', 'Wishing you endless smiles, love and laughter 💖',
   'You make the world a more beautiful place 🌸', 'May every dream take flight, just like these drones 🚁', 'Cheers to you, today and always! 🥂'];
 const CONF = ['#ff5c8a', '#ffd23f', '#3ddc97', '#4cc9f0', '#b388ff', '#ff9f1c'];
-function resetCake() { cake.cutAt = 0; cake.done = false; cake.conf = []; cake.until = 0; }
+function resetCake() { cake.cutAt = 0; cake.done = false; cake.conf = []; cake.until = 0; cake.balloons = []; cake.hearts = []; }
 function begin() { started = true; start = performance.now(); fx = newFx(); resetCake(); startOv.hidden = true; }
 function gate() { if ((AC && AC.state === 'running') || !soundOn) begin(); else { startOv.hidden = false; } }
 startOv.addEventListener('click', () => { audioInit(); if (AC) AC.resume().then(musicStart); begin(); });
@@ -522,7 +522,12 @@ function spawnConf(n, fromCake) {
     ? { x: g.bx + (rnd() - 0.5) * g.cw * 0.5, y: g.by - g.cw * 0.5, vx: (rnd() - 0.5) * W * 0.7, vy: -H * (0.5 + rnd() * 0.6), r: rnd() * 6, vr: (rnd() - 0.5) * 12, c: CONF[i % 6], w: 6 + rnd() * 6, h: 3 + rnd() * 4, a: 0 }
     : { x: rnd() * W, y: -10, vx: (rnd() - 0.5) * 40, vy: H * 0.1 * (0.5 + rnd()), r: rnd() * 6, vr: (rnd() - 0.5) * 10, c: CONF[i % 6], w: 6 + rnd() * 6, h: 3 + rnd() * 4, a: 0 });
 }
+function spawnHearts(x, y) { for (let i = 0; i < 14; i++) cake.hearts.push({ x, y, vx: (rnd() - 0.5) * 160, vy: -60 - rnd() * 140, a: 0, s: 16 + rnd() * 16 }); }
 function stepCake(dt, now, t) {
+  if (started && t >= HOLD_END - 0.5 && cake.balloons.length < 14 && rnd() < dt * 1.3)   // balloons float up through the finale
+    cake.balloons.push({ x: rnd() < 0.5 ? rnd() * W * 0.22 : W * (0.78 + rnd() * 0.22), y: H + 60, vy: -H * (0.05 + rnd() * 0.07), ph: rnd() * 6, r: H * (0.035 + rnd() * 0.025), c: CONF[rnd() * 6 | 0] });
+  for (let i = cake.balloons.length - 1; i >= 0; i--) { const b = cake.balloons[i]; b.y += b.vy * dt; b.ph += dt; if (b.y < -b.r * 4) cake.balloons.splice(i, 1); }
+  for (let i = cake.hearts.length - 1; i >= 0; i--) { const q = cake.hearts[i]; q.a += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 40 * dt; if (q.a > 1.8) cake.hearts.splice(i, 1); }
   if (started && t >= HOLD_END && cake.cutAt) {
     const ct = (now - cake.cutAt) / 1000;
     if (ct >= 2 && !cake.done) { cake.done = true; cake.until = ct + 12; spawnConf(170, true); for (let i = 0; i < 6; i++) burst(fx, W * (0.12 + 0.76 * i / 5), H * (0.15 + 0.25 * rnd()), false); }
@@ -578,6 +583,23 @@ function drawOverlay(c, t) {
   for (const q of cake.conf) { c.save(); c.translate(q.x, q.y); c.rotate(q.r); c.fillStyle = q.c; c.fillRect(-q.w / 2, -q.h / 2, q.w, q.h); c.restore(); }
   if (t < 29.8) return;
   const a = sm((t - 30) / 1.2), now = performance.now(), ct = cake.cutAt ? (now - cake.cutAt) / 1000 : -1;
+  c.save(); c.globalAlpha = a;
+  for (const b of cake.balloons) {   // balloons with strings
+    const x = b.x + Math.sin(b.ph * 1.3) * 14;
+    c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, b.y + b.r * 1.25); c.quadraticCurveTo(x + Math.sin(b.ph * 2) * 10, b.y + b.r * 2.4, x, b.y + b.r * 3.4); c.stroke();
+    c.fillStyle = b.c; c.beginPath(); c.ellipse(x, b.y, b.r * 0.8, b.r, 0, 0, TAU); c.fill();
+    c.beginPath(); c.moveTo(x, b.y + b.r); c.lineTo(x - b.r * 0.12, b.y + b.r * 1.25); c.lineTo(x + b.r * 0.12, b.y + b.r * 1.25); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.4)'; c.beginPath(); c.ellipse(x - b.r * 0.3, b.y - b.r * 0.35, b.r * 0.14, b.r * 0.24, 0.5, 0, TAU); c.fill();
+  }
+  const nf = 16, fh = Math.min(W / nf * 0.9, H * 0.04);   // bunting flags along the top
+  c.strokeStyle = 'rgba(255,255,255,0.5)'; c.beginPath(); for (let i = 0; i <= 40; i++) { const u = i / 40; c[i ? 'lineTo' : 'moveTo'](u * W, H * 0.01 + H * 0.015 * Math.sin(Math.PI * u)); } c.stroke();
+  for (let i = 0; i < nf; i++) {
+    const u = (i + 0.5) / nf, x = u * W, y = H * 0.01 + H * 0.015 * Math.sin(Math.PI * u), sw = Math.sin(now / 600 + i) * 3, fw = W / nf * 0.8;
+    c.fillStyle = CONF[i % 6]; c.beginPath(); c.moveTo(x - fw / 2, y); c.lineTo(x + fw / 2, y); c.lineTo(x + sw, y + fh); c.fill();
+  }
+  c.font = '26px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const q of cake.hearts) { c.globalAlpha = a * Math.max(0, 1 - q.a / 1.8); c.font = q.s + 'px system-ui,sans-serif'; c.fillText('💖', q.x, q.y); }
+  c.restore();
   const txt = name || 'HAPPY BIRTHDAY', fs = Math.min(H * 0.07, W * 0.9 / (Math.max(10, txt.length) * 0.64));
   c.save(); c.globalAlpha = a; c.textAlign = 'center'; c.textBaseline = 'middle';
   c.font = `700 ${fs}px system-ui,sans-serif`; const gr = c.createLinearGradient(W / 2 - W * 0.3, 0, W / 2 + W * 0.3, 0);
@@ -771,7 +793,7 @@ let hideT; const showBar = () => { bar.classList.remove('hide'); clearTimeout(hi
 window.addEventListener('pointerdown', () => { if (soundOn && !AC) audioInit(); if (AC && AC.state === 'suspended') AC.resume().then(musicStart); else musicStart(); });
 cv.addEventListener('click', e => {
   if (!started) return; const now = performance.now(), t = (now - start) / 1000;
-  if (t >= HOLD_END) { if (!cake.cutAt && hitCake(e.clientX, e.clientY)) cake.cutAt = now; }   // tap the cake to cut it
+  if (t >= HOLD_END) { if (!cake.cutAt && hitCake(e.clientX, e.clientY)) cake.cutAt = now; else spawnHearts(e.clientX, e.clientY); }   // tap the cake to cut it
   else if (A && t < 4.8) start = now - 4.8 * 1000;                                              // jump to the reveal
 });
 showBar();
