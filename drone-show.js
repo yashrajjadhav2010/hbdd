@@ -269,8 +269,9 @@ function place(a, sp, sc) {
         const mx = Math.max(...c), mn = Math.min(...c), sat = mx ? (mx - mn) / mx : 0;
         let hue = 0; if (mx > mn) { const d = mx - mn; hue = mx == c[0] ? ((c[1] - c[2]) / d + 6) % 6 : mx == c[1] ? (c[2] - c[0]) / d + 2 : (c[0] - c[1]) / d + 4; hue *= 60; }
         const lips = (hue < 15 || hue > 335) && sat > 0.3;
-        const gap = ((dk > 0.3 || Lc < 0.75 * la) && !lips) || Lc < FL * 0.5;
-        const yf = (y - top) / fh, eyeBand = yf > 0.12 && yf < 0.5;
+        const yf = (y - top) / fh, eyeBand = yf > 0.12 && yf < 0.5, zone = yf > 0.25 && Math.abs(x - face.cx) < face.rx * 0.8;   // zone = eyes, nose, mouth
+        if (!zone && (dk > 0.15 || Lc < FL * 0.55)) { add(x, y, 0, skinC, false); continue; }   // hair over forehead or cheeks: fill with smooth skin
+        const gap = zone && (((dk > 0.3 || (yf > 0.55 && Lc < 0.75 * la)) && !lips) || Lc < FL * 0.5);
         if (gap) { if (eyeBand && dk > 0.3) add(x, y, 2, skinC, false); continue; }   // hidden eyelid drone
         if (eyeBand && dk > 0.08 && bm(I.W, w, h, x, y, rad) > 0.08) { add(x, y, 1, tint(c, false, Lc), false); continue; }
         add(x, y, 0, tint(c, false, Lc), false);
@@ -491,7 +492,7 @@ let started = false;
 const cake = { cutAt: 0, done: false, conf: [], until: 0 };
 const startOv = document.getElementById('startOv'), skipBtn = document.getElementById('skip');
 skipBtn.addEventListener('click', e => { e.stopPropagation(); start = performance.now() - 29.7 * 1000; });   // jump to the cake
-const WISHES = ['Happy Birthday, Divuuu Don! 💛🎉', 'May this year shine as bright as you do ✨', 'Wishing you endless smiles, love and laughter 💖',
+const WISHES = ['Happy Birthday, Diva! 🎉', 'May this year shine as bright as you do ✨', 'Wishing you endless smiles, love and laughter 💖',
   'You make the world a more beautiful place 🌸', 'May every dream take flight, just like these drones 🚁', 'Cheers to you, today and always! 🥂'];
 const CONF = ['#ff5c8a', '#ffd23f', '#3ddc97', '#4cc9f0', '#b388ff', '#ff9f1c'];
 function resetCake() { cake.cutAt = 0; cake.done = false; cake.conf = []; cake.until = 0; }
