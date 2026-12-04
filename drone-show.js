@@ -294,6 +294,22 @@ function place(a, sp, sc) {
   return { list: out, spp, rad, skinC };
 }
 
+// DENSE photo mode: thousands of tiny drones on a hex grid with the photo's own colours and brightness
+function placeDense(a, N, sc) {
+  const { w, h, L, bust, skin, I, inFace } = a; let B = 0; for (let i = 0; i < w * h; i++) if (bust[i]) B++;
+  const spp = Math.sqrt(B / (0.866 * N)), rad = Math.max(1, Math.round(spp * 0.5)), out = [];
+  for (let j = 0, y = 0; y < h; j++, y = j * spp * 0.866) for (let x = (j & 1) * spp / 2; x < w; x += spp) {
+    const xi = Math.round(x), yi = Math.round(y); if (xi >= w || yi >= h) continue;
+    const i = yi * w + xi; if (!bust[i]) continue;
+    const Lc = bm(I.L, w, h, x, y, rad); if (Lc < 0.02) continue;      // pure black = no drone
+    let c = [bm(I.R, w, h, x, y, rad), bm(I.G, w, h, x, y, rad), bm(I.B, w, h, x, y, rad)];
+    const m = (c[0] + c[1] + c[2]) / 3; c = c.map(v => clamp((m + (v - m) * 1.35) * 1.02 + 4, 0, 255));
+    const hair = !skin[i] && !inFace(x, y, 1.15) && Lc < 0.5 && c[0] < c[2] * 1.25;   // warm shadows (neck, chin) are skin, not hair
+    if (hair) c = c.map((v, k) => Math.max(v + ([110, 130, 255][k] - v) * 0.5, [50, 65, 150][k]));   // hair glows soft blue
+    out.push({ x, y, k: 0, c, hair, al: hair ? clamp(0.12 + Lc * 3.2, 0, 1) : clamp(0.25 + Math.pow(Lc, 0.75), 0, 1) });
+  }
+  return { list: out, spp, skinC: tint(a.avg, false, a.FL) };
+}
 /* ---------- name font: single-stroke polylines in a 4x6 box ---------- */
 const O_ = [1,0,3,0,4,1,4,5,3,6,1,6,0,5,0,1,1,0], P_ = [0,6,0,0,3,0,4,1,4,2,3,3,0,3];
 const GL = {
@@ -357,8 +373,7 @@ function build() {
   let top = W > H ? spare - H * 0.04 : spare * 0.45; top = Math.max(top, H * 0.025);
   const left = (W - pw) / 2, blockH = ph + gap + tH;
   const sp = Math.max(5, Math.sqrt(A.skinArea * sc * sc / (3600 * 0.62 * clamp(pw / 900, 0.6, 1))));
-  dotR = Math.max(1.4, sp * 0.2);
-  const pl = place(A, sp, sc);
+  const pl = placeDense(A, W * H > 700000 ? 15000 : 10000, sc); dotR = Math.max(1.1, pl.spp * sc * 0.5);
   const f = Math.min(W, H) * 0.1; box = { x0: left - f, x1: left + pw + f, y0: top - f, y1: top + blockH + f };
   L = { pw, ph, top, left, blockH };
   const fcx = left + (A.face.cx - A.ox) * sc, fby = top + (A.face.top + A.face.fh - A.oy) * sc;
@@ -369,7 +384,7 @@ function build() {
   };
   for (const p of pl.list) {
     const x = left + (p.x - A.ox + 0.5) * sc, y = top + (p.y - A.oy + 0.5) * sc, py = p.y - A.oy;
-    const e = mk(x, y, p.k, p.c, { fade: 0.12 + 0.88 * sst((A.AH * 0.985 - py) / (A.AH * 0.2)) });
+    const e = mk(x, y, p.k, p.c, { fade: (0.12 + 0.88 * sst((A.AH * 0.985 - py) / (A.AH * 0.2))) * (p.al || 1) });
     if (p.hair) {   // hair sways: more at the bottom and away from the face
       const dd = Math.sqrt(((p.x - A.face.cx) / A.face.rx) ** 2 + ((p.y - A.face.cy) / A.face.ry) ** 2);
       e.hw = clamp(py / A.AH, 0, 1) * sst((dd - 1) / 0.8); e.side = p.x > A.face.cx ? 1 : -1;
@@ -377,7 +392,7 @@ function build() {
     D.push(e);
   }
   L.skinC = pl.skinC;
-  for (const p of nameDrones(name, W / 2, top + ph + gap, tH)) D.push(mk(p[0], p[1], 3, [255, 196, 140], {}));
+  for (const p of nameDrones(name, W / 2, top + ph + gap, tH)) D.push(mk(p[0], p[1], 3, [255, 196, 140], { r: Math.max(1.5, dotR * 0.55) }));
   // launch spots behind the skyline, sorted left to right by target x
   const N = D.length, byX = D.slice().sort((a, b) => a.x - b.x), cols = Math.ceil(N / 10);
   byX.forEach((e, i) => { e.lx = W * 0.06 + (i / 10 | 0) / cols * W * 0.88; e.ly = H * 0.975 + (i % 10) * H * 0.0016; });
@@ -655,8 +670,8 @@ function drawDrones(c, t, noBlink) {
       cr = `rgb(${m})`; ci = `rgb(${m.map(v => v + (255 - v) * 0.7 | 0)})`;
     }
     if (a < 0.01) continue;
-    c.globalAlpha = a; c.fillStyle = cr; c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill();
-    c.fillStyle = ci; c.beginPath(); c.arc(x, y, R * 0.58, 0, TAU); c.fill();
+    c.globalAlpha = a; c.fillStyle = cr; c.beginPath(); c.arc(x, y, e.r || R, 0, TAU); c.fill();
+    if (e.k == 3) { c.fillStyle = ci; c.beginPath(); c.arc(x, y, (e.r || R) * 0.58, 0, TAU); c.fill(); }
   }
   c.globalAlpha = 1;
 }
